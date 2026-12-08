@@ -1,0 +1,12 @@
+{
+  "appId": "pe.gob.sutran.gestionpersonal",
+  "appName": "Gestión de Personal",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#0f172a"
+  }
+}

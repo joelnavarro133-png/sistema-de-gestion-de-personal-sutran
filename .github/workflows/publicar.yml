@@ -60,7 +60,7 @@ jobs:
             echo "::warning::Faltan los secretos APP_LLAVE_BASE64 y APP_LLAVE_CLAVE (ver LEEME.md). Se compila un APK de prueba: para actualizarlo habrá que desinstalar la versión anterior."
             echo "FIRMA=prueba" >> "$GITHUB_ENV"
           else
-            echo "$APP_LLAVE_BASE64" | base64 -d > "$RUNNER_TEMP/llave.p12"
+            echo "$APP_LLAVE_BASE64" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/llave.p12"
             echo "FIRMA=oficial" >> "$GITHUB_ENV"
           fi
 

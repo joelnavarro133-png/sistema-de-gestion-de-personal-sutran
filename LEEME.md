@@ -26,12 +26,17 @@ La app Android abre la web publicada, así que **cada cambio en `web/` actualiza
 1. **GitHub Pages.** Pages gratis requiere que el repositorio sea **público** (en privado necesita GitHub Pro).
    *Settings → General → Danger Zone → Change visibility → Public*. Luego *Settings → Pages → Source: GitHub Actions*.
    No subas aquí el `.gs` con datos sensibles ni claves: todo lo de `web/` será visible.
-2. **Llave de firma del APK** (*Settings → Secrets and variables → Actions → New repository secret*):
+2. **Llave de firma del APK.** Créala una vez en tu PC (necesita Java; `keytool` viene con él), con una contraseña tuya:
+   ```
+   keytool -genkeypair -storetype pkcs12 -keystore gestionpersonal.p12 -alias gestionpersonal -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Gestion de Personal, C=PE"
+   ```
+   Convierte el archivo a texto: en Windows `certutil -encode gestionpersonal.p12 llave.txt` (borra las líneas BEGIN/END), en Linux/Mac `base64 -w0 gestionpersonal.p12 > llave.txt`.
+   Luego *Settings → Secrets and variables → Actions → New repository secret*:
 
    | Nombre | Valor |
    |---|---|
-   | `APP_LLAVE_BASE64` | el texto de `gestionpersonal.p12.base64` |
-   | `APP_LLAVE_CLAVE` | la contraseña de `clave.txt` |
+   | `APP_LLAVE_BASE64` | el texto de `llave.txt` |
+   | `APP_LLAVE_CLAVE` | la contraseña que elegiste |
 
    Sin estos secretos se compila un APK de prueba (funciona, pero cada actualización pide desinstalar). Guarda `gestionpersonal.p12` y su contraseña fuera de GitHub: **si se pierde, los teléfonos no aceptarán actualizaciones**.
 3. **Apps Script.** Implementar → Nueva implementación → Aplicación web, «Ejecutar como: Yo» y «Acceso: Cualquier usuario». Pega la URL `/exec` en `web/js/config.js`. El Apps Script necesita una función `doPost(e)` que lea `{ accion, args }` y responda JSON.

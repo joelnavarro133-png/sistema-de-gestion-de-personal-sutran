@@ -93,7 +93,10 @@ jobs:
         run: |
           chmod +x gradlew
           if [ "$FIRMA" = "oficial" ]; then
-            APP_LLAVE_RUTA="$RUNNER_TEMP/llave.p12" ./gradlew assembleRelease --no-daemon
+            # Detecta el nombre (alias) de la llave, sea creada con keytool o con PowerShell
+            APP_LLAVE_ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/llave.p12" -storetype pkcs12 -storepass "$APP_LLAVE_CLAVE" | grep -i PrivateKeyEntry | head -1 | cut -d, -f1)
+            echo "Alias de la llave: $APP_LLAVE_ALIAS"
+            APP_LLAVE_ALIAS="$APP_LLAVE_ALIAS" APP_LLAVE_RUTA="$RUNNER_TEMP/llave.p12" ./gradlew assembleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/GestionPersonal.apk"
           else
             ./gradlew assembleDebug --no-daemon

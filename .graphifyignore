@@ -1,0 +1,5 @@
+# Carpetas que Graphify no debe analizar (generadas o de terceros)
+node_modules/
+android/
+graphify-out/
+package-lock.json

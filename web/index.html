@@ -7,10 +7,8 @@
   <title>Sistema de Gestión de Personal</title>
   <style>
     html, body { margin: 0; height: 100%; background: #0f172a; overflow: hidden; }
-    #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
     #cargando { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
       color: #cbd5e1; font: 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0f172a; transition: opacity .3s; }
-    #cargando.oculto { opacity: 0; pointer-events: none; }
     .giro { width: 36px; height: 36px; border: 4px solid #334155; border-top-color: #3b82f6; border-radius: 50%; animation: g 0.9s linear infinite; }
     @keyframes g { to { transform: rotate(360deg); } }
     #aviso { display: none; max-width: 340px; text-align: center; line-height: 1.5; padding: 0 20px; }
@@ -18,7 +16,7 @@
   </style>
 </head>
 <body>
-  <!-- La interfaz real es el Apps Script publicado (URL /exec de js/config.js), mostrado a pantalla completa.
+  <!-- La interfaz real es el Apps Script publicado (URL /exec de js/config.js): esta página solo redirige a él.
        Así, cada cambio en Apps Script se ve al instante en la web y en la app, sin recompilar. -->
   <div id="cargando">
     <div class="giro"></div>
@@ -29,7 +27,6 @@
   <script>
     (function () {
       var url = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
-      var cargando = document.getElementById('cargando');
       var aviso = document.getElementById('aviso');
       if (!/^https:\/\/script\.google\.com\//.test(url)) {
         aviso.style.display = 'block';
@@ -37,19 +34,15 @@
         return;
       }
       if (navigator.onLine === false) { location.replace('offline.html'); return; }
-      var marco = document.createElement('iframe');
-      marco.id = 'app';
-      marco.title = 'Sistema de Gestión de Personal';
-      marco.src = url;
-      marco.allow = 'clipboard-read; clipboard-write; geolocation; camera; microphone; fullscreen';
-      marco.addEventListener('load', function () { cargando.classList.add('oculto'); });
-      document.body.appendChild(marco);
-      // Si tarda mucho, ofrece abrirlo directamente (p. ej. si el Apps Script no permite incrustarse).
+      // Se abre el Apps Script en la misma pestaña (no dentro de un iframe): Google bloquea que la
+      // aplicación web se muestre incrustada en otro sitio («script.google.com ha rechazado la conexión»)
+      // salvo que doGet() use XFrameOptionsMode.ALLOWALL, y aun así falla con varias cuentas de Google.
+      location.replace(url);
+      // Si el navegador no redirige (raro), ofrece el enlace directo.
       setTimeout(function () {
-        if (cargando.classList.contains('oculto')) return;
         aviso.style.display = 'block';
-        aviso.innerHTML = 'Está tardando más de lo normal. <a href="' + url + '">Abrir el sistema directamente</a>';
-      }, 15000);
+        aviso.innerHTML = 'Si no se abre solo, <a href="' + url + '">toca aquí para abrir el sistema</a>.';
+      }, 5000);
     })();
   </script>
 </body>

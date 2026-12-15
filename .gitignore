@@ -6,3 +6,6 @@ android/
 *.keystore
 *.base64
 .DS_Store
+
+# Graphify: el grafo se genera localmente, no se guarda en el repositorio
+graphify-out/

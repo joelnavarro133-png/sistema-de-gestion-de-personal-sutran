@@ -13,6 +13,7 @@ web/                 ← la página (index.html, js/). Es la misma que abre la a
   js/api.js          ← llamarApi('funcion', [args]) → POST al Apps Script
   offline.html       ← pantalla «Sin conexión» de la app
 scripts/             ← preparan la web y la app en cada publicación (no se tocan)
+herramientas/        ← herramientas de desarrollo (no se publican), p. ej. Graphify
 capacitor.config.json← nombre e identificador de la app Android
 .github/workflows/publicar.yml ← publica la web y compila el APK en cada cambio
 ```

@@ -57,12 +57,10 @@ jobs:
           APP_LLAVE_CLAVE: ${{ secrets.APP_LLAVE_CLAVE }}
         run: |
           if [ -z "$APP_LLAVE_BASE64" ] || [ -z "$APP_LLAVE_CLAVE" ]; then
-            echo "::warning::Faltan los secretos APP_LLAVE_BASE64 y APP_LLAVE_CLAVE (ver LEEME.md). Se compila un APK de prueba: para actualizarlo habrá que desinstalar la versión anterior."
-            echo "FIRMA=prueba" >> "$GITHUB_ENV"
-          else
-            echo "$APP_LLAVE_BASE64" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/llave.p12"
-            echo "FIRMA=oficial" >> "$GITHUB_ENV"
+            echo "::error::Faltan los secretos APP_LLAVE_BASE64 y APP_LLAVE_CLAVE (ver LEEME.md). Sin la llave oficial los teléfonos no aceptarían la actualización, así que no se publica el APK."
+            exit 1
           fi
+          echo "$APP_LLAVE_BASE64" | tr -d " \r\n" | base64 -d > "$RUNNER_TEMP/llave.p12"
 
       - uses: actions/setup-node@v7
         with:
@@ -92,15 +90,22 @@ jobs:
           APP_LLAVE_CLAVE: ${{ secrets.APP_LLAVE_CLAVE }}
         run: |
           chmod +x gradlew
-          if [ "$FIRMA" = "oficial" ]; then
-            # Detecta el nombre (alias) de la llave, sea creada con keytool o con PowerShell
-            APP_LLAVE_ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/llave.p12" -storetype pkcs12 -storepass "$APP_LLAVE_CLAVE" | grep -i PrivateKeyEntry | head -1 | cut -d, -f1)
-            echo "Alias de la llave: $APP_LLAVE_ALIAS"
-            APP_LLAVE_ALIAS="$APP_LLAVE_ALIAS" APP_LLAVE_RUTA="$RUNNER_TEMP/llave.p12" ./gradlew assembleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/GestionPersonal.apk"
-          else
-            ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/GestionPersonal.apk"
+          # Detecta el nombre (alias) de la llave, sea creada con keytool o con PowerShell
+          APP_LLAVE_ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/llave.p12" -storetype pkcs12 -storepass "$APP_LLAVE_CLAVE" | grep -i PrivateKeyEntry | head -1 | cut -d, -f1)
+          echo "Alias de la llave: $APP_LLAVE_ALIAS"
+          APP_LLAVE_ALIAS="$APP_LLAVE_ALIAS" APP_LLAVE_RUTA="$RUNNER_TEMP/llave.p12" ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/GestionPersonal.apk"
+
+      - name: Comprobar que la firma es la de siempre
+        env:
+          # Huella pública (SHA-256) del certificado con el que se instaló la app en los teléfonos.
+          HUELLA: ffcfb1dd7a6f4f0212d0857ff71e259dd58067fd942fa0344ea74a26dbfa6061
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs GestionPersonal.apk | tee firma.txt
+          if ! grep -qi "$HUELLA" firma.txt; then
+            echo "::error::El APK no está firmado con la llave original: los teléfonos rechazarían la actualización. No se publica."
+            exit 1
           fi
 
       - name: Publicar el APK

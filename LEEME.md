@@ -13,6 +13,7 @@ web/                 ← la página (index.html, js/). Es la misma que abre la a
   js/api.js          ← llamarApi('funcion', [args]) → POST al Apps Script
   offline.html       ← pantalla «Sin conexión» de la app
 scripts/             ← preparan la web y la app en cada publicación (no se tocan)
+recursos-android/    ← ícono y fondo de inicio de la app
 capacitor.config.json← nombre e identificador de la app Android
 .github/workflows/publicar.yml ← publica la web y compila el APK en cada cambio
 ```
@@ -40,9 +41,11 @@ La app Android abre la web publicada, así que **cada cambio en `web/` actualiza
    | `APP_LLAVE_BASE64` | el texto de `llave.txt` |
    | `APP_LLAVE_CLAVE` | la contraseña que elegiste |
 
-   Sin estos secretos se compila un APK de prueba (funciona, pero cada actualización pide desinstalar). Guarda `gestionpersonal.p12` y su contraseña fuera de GitHub: **si se pierde, los teléfonos no aceptarán actualizaciones**.
+   Sin estos secretos, o con una llave distinta de la original, la compilación se detiene y no publica el APK. Guarda `gestionpersonal.p12` y su contraseña fuera de GitHub: **si se pierde, los teléfonos no aceptarán actualizaciones**.
 3. **Apps Script.** Implementar → Nueva implementación → Aplicación web, «Ejecutar como: Yo» y «Acceso: Cualquier usuario». Pega la URL `/exec` en `web/js/config.js`. El Apps Script necesita una función `doPost(e)` que lea `{ accion, args }` y responda JSON.
 4. **Primera publicación.** *Actions → Publicar web y app Android → Run workflow* (5–8 min).
 
 ## Instalar la app en Android
 Abre el enlace del APK en el teléfono, descárgalo y acepta «instalar apps desconocidas» solo para ese archivo.
+
+En los teléfonos institucionales la instala el área que administra Seqrite EMM. **No cambies** `appId` en `capacitor.config.json` ni la llave de firma: Android lo trataría como otra app.

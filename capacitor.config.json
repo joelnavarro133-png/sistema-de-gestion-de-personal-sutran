@@ -4,7 +4,11 @@
   "webDir": "web",
   "server": {
     "androidScheme": "https",
-    "errorPath": "offline.html"
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "script.google.com",
+      "*.googleusercontent.com"
+    ]
   },
   "android": {
     "backgroundColor": "#0f172a"

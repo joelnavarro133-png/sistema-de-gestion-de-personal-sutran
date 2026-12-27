@@ -19,6 +19,8 @@ capacitor.config.json← nombre e identificador de la app Android
 
 La carpeta `android/` **no** se guarda: GitHub Actions la genera en cada compilación.
 
+La página web **redirige** a la URL `/exec` del Apps Script (no la incrusta en un iframe, porque Google lo bloquea: «script.google.com ha rechazado la conexión»). En la app Android, `capacitor.config.json` permite navegar a `script.google.com` dentro de la misma app.
+
 La app Android abre la web publicada, así que **cada cambio en `web/` actualiza la web y la app a la vez**, sin reinstalar. Solo hace falta un APK nuevo si cambia algo de Android (nombre, ícono, permisos).
 
 ## Pasos pendientes (una sola vez)
